@@ -1,0 +1,1 @@
+const fs=require('fs'); function show(f,lines){let L=fs.readFileSync(f,'utf8').split('\n'); for(let i=lines.start-1;i<lines.end;i++)console.log((i+1)+': '+L[i]);} show('src/components/shell/workspaces/GalleryWorkspace.tsx',{start:222,end:231});

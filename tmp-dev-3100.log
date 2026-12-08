@@ -1,0 +1,117 @@
+$ tsx server.ts
+ArchViz Prompt Studio SZERVER v1.3.0 · dev fut: http://127.0.0.1:3100 | Konfigurált Gemini kulcsok (1 db): Kulcs #1/1 · ...YCOA
+[2m8:08:27[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/App.tsx[22m
+[2m8:09:31[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/App.tsx[22m
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[render-terv] gpt-image-2
+  kimenet    768×1024 (0.79 MP, arány-hiba 0.034%)
+  bemenet    736×981 (részletarány 0.92)
+  referenciák scene, structure
+  ⚠ a bemenet 0.72 MP, a kimenet 0.79 MP — a modellnek 8%-nyi részletet KELL KITALÁLNIA. Ez a „mű" hatás fő oka, és prompttal nem gyógyítható.
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=11179 | structural=0 | quality=low | size=768x1024 | ~$0.005
+[Foundry Render] keret: kért 768x1024 → küldött 768x1024 → visszakapott 768×1024 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 2 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[render-terv] gpt-image-2
+  kimenet    1200×896 (1.08 MP, arány-hiba 0.446%)
+  bemenet    1200×900 (részletarány 1.00)
+  referenciák scene, structure
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=10644 | structural=0 | quality=low | size=1200x896 | ~$0.006
+[Foundry Render] keret: kért 1200x896 → küldött 1200x896 → visszakapott 1200×896 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 2 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (1. kör), várakozás 2977ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=2 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+Gemini API hiba (503 UNAVAILABLE, gemini-4-hydrogen, Kulcs #1/1 · ...YCOA): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[render-terv] gpt-image-2
+  kimenet    1456×1024 (1.49 MP, arány-hiba 0.116%)
+  bemenet    1460×1028 (részletarány 1.01)
+  referenciák scene, structure
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=10483 | structural=0 | quality=low | size=1456x1024 | ~$0.009
+[Foundry Render] keret: kért 1456x1024 → küldött 1456x1024 → visszakapott 1456×1024 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 2 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[render-terv] gpt-image-2
+  kimenet    1072×1072 (1.15 MP, arány-hiba 0.000%)
+  bemenet    1080×1080 (részletarány 1.01)
+  referenciák scene, structure
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=9884 | structural=0 | quality=low | size=1072x1072 | ~$0.007
+[Foundry Render] keret: kért 1072x1072 → küldött 1072x1072 → visszakapott 1072×1072 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 2 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (1. kör), várakozás 2375ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=2 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[render-terv] gpt-image-2
+  kimenet    1200×1504 (1.80 MP, arány-hiba 0.266%)
+  bemenet    1200×1500 (részletarány 1.00)
+  referenciák scene, structure
+  ⚠ a bemenet 1.80 MP, a kimenet 1.80 MP — a modellnek 0%-nyi részletet KELL KITALÁLNIA. Ez a „mű" hatás fő oka, és prompttal nem gyógyítható.
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=10143 | structural=0 | quality=low | size=1200x1504 | ~$0.010
+[Foundry Render] keret: kért 1200x1504 → küldött 1200x1504 → visszakapott 1200×1504 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 1 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[render-terv] gpt-image-2
+  kimenet    1600×848 (1.36 MP, arány-hiba 0.354%)
+  bemenet    1600×851 (részletarány 1.00)
+  referenciák scene, structure
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=11719 | structural=0 | quality=low | size=1600x848 | ~$0.008
+[Foundry Render] keret: kért 1600x848 → küldött 1600x848 → visszakapott 1600×848 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 2 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (1. kör), várakozás 2442ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=2 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (2. kör), várakozás 4984ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=3 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (3. kör), várakozás 6744ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=4 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (4. kör), várakozás 8051ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=5 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (5. kör), várakozás 10367ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=6 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (6. kör), várakozás 12649ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=7 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (7. kör), várakozás 15810ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=8 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+Gemini API hiba (503 UNAVAILABLE, gemini-4-hydrogen, Kulcs #1/1 · ...YCOA): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (1. kör), várakozás 2032ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=2 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Cooldown] Kulcs #1/1 · ...YCOA pihenőre téve (429, daily_quota) — A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+Gemini API hiba (429 DAILY_QUOTA, gemini-4-hydrogen, Kulcs #1/1 · ...YCOA): A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (1. kör), várakozás 2040ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=2 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (2. kör), várakozás 4047ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=3 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (3. kör), várakozás 6580ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=4 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (4. kör), várakozás 8629ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=5 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Retry] Analyze minden kulcs átmeneti terhelést jelzett (5. kör), várakozás 10477ms múlva újrapróbálás...
+[Gemini Analyze] model=gemini-4-hydrogen | round=6 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Cooldown] Kulcs #1/1 · ...YCOA pihenőre téve (429, daily_quota) — A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+Gemini API hiba (429 DAILY_QUOTA, gemini-4-hydrogen, Kulcs #1/1 · ...YCOA): A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Cooldown] Kulcs #1/1 · ...YCOA pihenőre téve (429, daily_quota) — A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+Gemini API hiba (429 DAILY_QUOTA, gemini-4-hydrogen, Kulcs #1/1 · ...YCOA): A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+[Gemini Analyze] model=gemini-4-hydrogen | round=1 | mode=analysis | requestedLevel=LOW | thinkingConfig={"thinkingLevel":"LOW","includeThoughts":false} | Kulcs #1/1 · ...YCOA
+[Gemini Cooldown] Kulcs #1/1 · ...YCOA pihenőre téve (429, daily_quota) — A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+Gemini API hiba (429 DAILY_QUOTA, gemini-4-hydrogen, Kulcs #1/1 · ...YCOA): A napi kéréskeret elfogyott (kb. 23 óra múlva áll helyre). A várakozás nem segít — holnapig nem lesz több kérés. Ez a Gemini ingyenes szintje: 20 kérés/nap modellenként.
+[render-terv] gpt-image-2
+  kimenet    816×816 (0.67 MP, arány-hiba 0.469%)
+  bemenet    640×637 (részletarány 0.61)
+  referenciák scene, structure
+  ⚠ a bemenet 0.41 MP, a kimenet 0.67 MP — a modellnek 39%-nyi részletet KELL KITALÁLNIA. Ez a „mű" hatás fő oka, és prompttal nem gyógyítható.
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=6045 | structural=0 | quality=low | size=816x816 | ~$0.004
+[Foundry Render] keret: kért 816x816 → küldött 816x816 → visszakapott 816×816 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 0 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+[render-terv] gpt-image-2
+  kimenet    1360×768 (1.04 MP, arány-hiba 0.391%)
+  bemenet    736×414 (részletarány 0.29)
+  referenciák scene, structure
+  ⚠ a bemenet 0.30 MP, a kimenet 1.04 MP — a modellnek 71%-nyi részletet KELL KITALÁLNIA. Ez a „mű" hatás fő oka, és prompttal nem gyógyítható.
+  ⚠ a forrás SZINTETIKUS (SketchUp/CAD) render: a felületek laposak, az élek élesek. A modell a LAPOS felületekre rajzol anyagot — ezért a lapos részeket a promptban NEM szabad „részletgazdagnak" nevezni, csak az anyagot kell kérni.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=6016 | structural=0 | quality=low | size=1360x768 | ~$0.006
+[Foundry Render] keret: kért 1360x768 → küldött 1360x768 → visszakapott 1360×768 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 0 db (fotó-bemenetnél 0 kell) · preserveMode: nem (CAD/szintetikus) · kamera-zár: nem
+error: script "dev" exited with code 4

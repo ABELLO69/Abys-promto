@@ -1,0 +1,26 @@
+$ tsx server.ts
+[31mWebSocket server error: Port 24678 is already in use[39m
+ArchViz Prompt Studio SZERVER v1.3.0 · dev fut: http://127.0.0.1:3100 | Konfigurált Gemini kulcsok (1 db): Kulcs #1/1 · ...YCOA
+[GPT-6 Luna Stream] model=gpt-6-luna | deployment=gpt-6-luna | mode=analysis | reasoningEffort=medium
+[render-terv] MAI-Image-2.7-Flash
+  kimenet    1600×851 (1.36 MP, arány-hiba 0.000%)
+  bemenet    1600×851 (részletarány 1.00)
+  referenciák scene, structure
+  ✓ nincs figyelmeztetés
+[Foundry Render] model=MAI-Image-2.7-Flash | configured=true | requested=mai-image-2.7-flash | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=8763 | structural=574 | quality=medium | size=1600x851 | ~$0.069
+[Foundry Render] keret: kért 1600x851 → küldött 1600x851 → visszakapott 1600×851 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer)
+[GPT-6.2 Sol Stream] model=gpt-6.2-sol | deployment=gpt-6.2-sol | mode=analysis | reasoningEffort=medium
+[render-terv] MAI-Image-2.7-Flash
+  kimenet    1600×851 (1.36 MP, arány-hiba 0.000%)
+  bemenet    1600×851 (részletarány 1.00)
+  referenciák scene, structure
+  ✓ nincs figyelmeztetés
+[Foundry Render] model=MAI-Image-2.7-Flash | configured=true | requested=mai-image-2.7-flash | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=8989 | structural=574 | quality=medium | size=1600x851 | ~$0.069
+[Foundry Render] keret: kért 1600x851 → küldött 1600x851 → visszakapott 1600×851 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer)
+[2m22:36:58[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m22:37:20[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m22:37:24[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m22:37:35[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m22:38:16[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m22:44:40[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+error: script "dev" exited with code 1

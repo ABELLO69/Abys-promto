@@ -1,0 +1,40 @@
+ArchViz Prompt Studio SZERVER v1.3.0 · dev fut: http://127.0.0.1:3100 | Konfigurált Gemini kulcsok (1 db): Kulcs #1/1 · ...YCOA
+[2m0:31:59[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mmeasure.html[22m
+[2m0:32:18[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mmeasure.html[22m
+[2m0:38:03[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/utils/colorRestore.ts[22m
+[2m0:38:04[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/utils/renderCameraLock.ts[22m
+[2m0:41:04[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mmeasure.html[22m
+[2m0:44:34[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/utils/renderCameraLock.ts[22m
+[GPT-6 Luna Stream] model=gpt-6-luna | deployment=gpt-6-luna | mode=analysis | reasoningEffort=high
+[render-terv] gpt-image-2
+  kimenet    1600×848 (1.36 MP, arány-hiba 0.354%)
+  bemenet    1600×851 (részletarány 1.00)
+  referenciák scene, structure
+  ✓ nincs figyelmeztetés
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=5821 | structural=577 | quality=low | size=1600x848 | ~$0.008
+[Foundry Render] keret: kért 1600x848 → küldött 1600x848 → visszakapott 1600×848 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 0 db (fotó-bemenetnél 0 kell) · preserveMode: igen · kamera-zár: igen
+[GPT-6 Luna Stream] model=gpt-6-luna | deployment=gpt-6-luna | mode=analysis | reasoningEffort=high
+[render-terv] gpt-image-2
+  kimenet    1584×1072 (1.70 MP, arány-hiba 0.354%)
+  bemenet    1600×1079 (részletarány 1.02)
+  referenciák scene, structure
+  ✓ nincs figyelmeztetés
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=5332 | structural=533 | quality=low | size=1584x1072 | ~$0.010
+[Foundry Render] keret: kért 1584x1072 → küldött 1584x1072 → visszakapott 1584×1072 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 0 db (fotó-bemenetnél 0 kell) · preserveMode: igen · kamera-zár: igen
+[GPT-6 Luna Stream] model=gpt-6-luna | deployment=gpt-6-luna | mode=analysis | reasoningEffort=high
+[render-terv] gpt-image-2
+  kimenet    1072×768 (0.82 MP, arány-hiba 0.298%)
+  bemenet    420×300 (részletarány 0.15)
+  referenciák scene, structure
+  ⚠ a bemenet 0.13 MP, a kimenet 0.82 MP — a modellnek 85%-nyi részletet KELL KITALÁLNIA. Ez a „mű" hatás fő oka, és prompttal nem gyógyítható.
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=4931 | structural=544 | quality=low | size=1072x768 | ~$0.005
+[Foundry Render] keret: kért 1072x768 → küldött 1072x768 → visszakapott 1072×768 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 0 db (fotó-bemenetnél 0 kell) · preserveMode: igen · kamera-zár: igen
+[2m1:29:37[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mmeasure.html[22m
+[GPT-6 Luna Stream] model=gpt-6-luna | deployment=gpt-6-luna | mode=analysis | reasoningEffort=high
+[render-terv] gpt-image-2
+  kimenet    1456×1024 (1.49 MP, arány-hiba 0.116%)
+  bemenet    1460×1028 (részletarány 1.01)
+  referenciák scene, structure
+  ✓ nincs figyelmeztetés
+[Foundry Render] model=gpt-image-2 | configured=true | requested=gpt-image-2 | host=geigerabel-4399-resource.services.ai.azure.com | mode=edits | isRevision=false | inputCount=1 | roles=01-source-to-convert.jpg | promptLen=5680 | structural=575 | quality=low | size=1456x1024 | ~$0.009
+[Foundry Render] keret: kért 1456x1024 → küldött 1456x1024 → visszakapott 1456×1024 · a visszakapott keret képaránya 0,000% (egyezik — nincs újrarendezési kényszer) · ★ KAMERA-ELTOLÓDÁS (keret): 0,000% · prompt kamera-előírások: 0 db (fotó-bemenetnél 0 kell) · preserveMode: igen · kamera-zár: igen

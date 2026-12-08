@@ -1,0 +1,62 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Környezeti fájlok — soha ne kerüljön kulcs a repóba
+.env
+.env.*
+!.env.example
+
+# Letölthető csomagok (ne kerüljenek a repóba)
+*.zip
+
+# Helyi teszt-képek és generált eredmények
+tesztek/
+image-search/
+
+# ═══ A VALIDÁCIÓS RENDEREK NEM KERÜLNEK A REPÓBA ═══
+#
+# A 18 kör során 50 render gyűlt össze (113 MB, 2.26 MB/db), mert
+# veszteségmentes PNG volt. A méréshez viszont csak 384 px kell — azt
+# a test/fixtures/ tartalmazza beégetve (~330 KB, q=92 JPEG).
+#
+# A nagy rendereket a fejlesztői gép tárolja (tesztek/), a repó nem.
+# Ez a .gitignore SZÁNDÉKOSAN nem engedi vissza őket: ha valaki véletlenül
+# bemásolja, a git figyelmen kívül hagyja.
+test/*.png
+test/*.jpg
+test/*.jpeg
+test/*.webp
+!test/fixtures/**
+
+# ═══ Felhasználói adat — soha ne kerüljön a gitbe ═══
+learned_rules.json
+/data/
+
+# ═══ Eldobható mérési eredmények ═══
+/live-results/
+
+# ═══ rehearsal: csak a szkriptek + mérési jegyzőkönyv; a képek/nyers adatok nem ═══
+/rehearsal/*.jpg
+/rehearsal/*.png
+/rehearsal/*.pgm
+/rehearsal/*.rgba
+
+# Helyi mérési nyersanyagok (nagy, géphez kötött)
+/live-r6/
+/live-luna/
+/ab-preserve-results/
+/.cloud-attachments/
+/.freebuff/
+/.logs/
+/tmp-render-*.png
+/tmp-dev-*.log
+/server-*.log
+
+# ═══ Csomagkezelő: egyedül a npm ═══
+# A CI `npm ci`-vel fut (package-lock.json). A `bun.lock` innentől nem trackelt,
+# hogy ne legyen két versengő lockfájl (lásd docs/ARCHITEKTURA_ELEMZES.md).
+bun.lock

@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Élő mérés — geometria · kamera · szín</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; background: #0d0f12; color: #e7e9ee; margin: 18px; }
+      h1 { font-size: 16px; margin: 0 0 4px; }
+      p.hint { color: #98a0ad; margin: 0 0 14px; max-width: 110ch; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { padding: 5px 8px; border-bottom: 1px solid #232830; text-align: left; vertical-align: top; }
+      th { color: #9aa3b2; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+      .ok { color: #58d68d; } .warn { color: #f5c542; } .bad { color: #ff6b6b; }
+      .pair { display: flex; gap: 6px; }
+      .pair img { height: 76px; border-radius: 4px; background: #171a1f; }
+      code { color: #c9d1d9; }
+      #summary { margin-bottom: 12px; color: #cfd6e2; }
+      .sub { color: #8d95a3; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <h1>Élő mérés — geometria · kamera · szín</h1>
+    <p class="hint">
+      A valódi modulokkal mér: <code>computeEdgeDrift</code> (Sobel-élmegtartás),
+      <code>auditCamera</code> (merev kameramodell, blokk-ZNCC), a produkciós
+      <code>lockRenderCamera</code> (a korrekció UTÁN újramérve) és a
+      <code>colorAccuracy</code> lapos-csempe ΔE + paletta-visszahívás.
+      A negyedenkénti domináns szín mérés ELTÁVOLÍTVA: az tartalom-eltolódást mért,
+      nem színpontosságot (ha a render ugyanazt a színt használja, csak a bútor
+      arrébb van, a negyed legnagyobb foltja mégis „más”).
+    </p>
+    <div id="summary">betöltés…</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Kép</th>
+          <th>Képpár</th>
+          <th>Él-megtartás 320 px<br />szigorú / laza / pontszám</th>
+          <th>Kamera — mért → kamera-zár után</th>
+          <th>Szín ΔE — lapos felületek<br />nyers → restore</th>
+          <th>Paletta-visszahívás<br />(helyzettől független)</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <script type="module">
+      import { auditCamera } from '/src/utils/cameraAudit.ts';
+      import { computeEdgeDrift, grayscaleFromRgba, sobelEdgeMap } from '/src/utils/geometryFidelity.ts';
+      import { extractQuadrantSurfaceHexPalette } from '/src/utils/hexPaletteExtractor.ts';
+      import { restoreRenderColors } from '/src/utils/colorRestore.ts';
+      import {
+        computeCameraLockCorrection,
+        isCameraFramingWithinTolerance,
+        lockRenderCamera,
+      } from '/src/utils/renderCameraLock.ts';
+      import {
+        deltaE76,
+        measureFlatTileColorAccuracy,
+        paletteRecallDeltaE,
+      } from '/src/utils/colorAccuracy.ts';
+
+      const params = new URLSearchParams(location.search);
+      const manifestUrl = params.get('m') || '/live-r6/manifest.json';
+      const cameraEdge = Number(params.get('edge') || 384);
+
+      const loadImage = (src) =>
+        new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error(`nem tölthető: ${src}`));
+          img.src = src;
+        });
+
+      const canvasOf = (img, w, h) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        return ctx.getImageData(0, 0, w, h).data;
+      };
+
+      const fmt = (v, digits = 1) => v.toFixed(digits).replace('.', ',');
+
+      /** Forrás és render auditja — a mérőpult és a külső hívások közös útja. */
+      async function auditPairImages(sourceSrc, renderSrc, edge = cameraEdge) {
+        const [a, b] = await Promise.all([loadImage(sourceSrc), loadImage(renderSrc)]);
+        const s = Math.min(1, edge / Math.max(a.naturalWidth, a.naturalHeight));
+        const w = Math.max(64, Math.round(a.naturalWidth * s));
+        const h = Math.max(64, Math.round(a.naturalHeight * s));
+        const ad = canvasOf(a, w, h);
+        const bd = canvasOf(b, w, h);
+        return auditCamera({
+          sourceGray: grayscaleFromRgba(ad, w, h),
+          sourceWidth: w,
+          sourceHeight: h,
+          renderGray: grayscaleFromRgba(bd, w, h),
+          renderWidth: w,
+          renderHeight: h,
+          workEdge: Math.min(384, edge),
+        });
+      }
+
+      const paletteHexes = (zones) =>
+        zones.flatMap((zone) => zone.colors.map((color) => color.hex));
+
+      /** A kamera-hiba egyetlen száma — ugyanaz, amit a produkciós zár használ. */
+      const cameraOffsetScore = (audit, srcW) =>
+        Math.abs(audit.zoom - 1) +
+        Math.hypot(audit.shiftX || 0, audit.shiftY || 0) / Math.max(1, srcW);
+
+      const edgeScoreOf = (srcGray, renGray, w, h) =>
+        computeEdgeDrift(sobelEdgeMap(srcGray, w, h), sobelEdgeMap(renGray, w, h), w, h).score;
+
+      /**
+       * ★ KAMERA-KAPU A/B — UGYANAZON a renderen.
+       *
+       * A produkciós zár alapértelmezett (lazított) zoom-kapuját hasonlítja
+       * a korábbi, a mérés 2σ-hibájához kötött (szigorú) kapuhoz. Mindkettő
+       * ugyanazt az utóellenőrzést kapja: ha a kamera-hiba nem csökken, a
+       * jelöltet eldobjuk. A mérce az ÉL-PONTSZÁM (Sobel-élmegtartás a
+       * forráshoz, 320 px), nem a zoom önmagában.
+       *
+       * ★ A mérés itt IN-MEMORY történik (canvas → canvas). A produkciós
+       * `lockRenderCamera` viszont PNG data URL-en keresztül adja tovább a
+       * korrigált képet, és ez az átkódolás ~3 él-ponttal alacsonyabb
+       * abszolút értéket ad. Ezért a 83,28% a két kapu RELATÍV
+       * összehasonlítására való; a valódi app-kimeneten ugyanez az út
+       * (pantry3: 84,2% a produkciós képen, 84,3% a data URL-es úton).
+       */
+      async function cameraGateProof(entry) {
+        const [srcImg, renImg] = await Promise.all([loadImage(entry.source), loadImage(entry.render)]);
+        const srcW = srcImg.naturalWidth;
+        const srcH = srcImg.naturalHeight;
+        const renW = renImg.naturalWidth;
+        const renH = renImg.naturalHeight;
+        const s = Math.min(1, 320 / Math.max(srcW, srcH));
+        const w = Math.max(8, Math.round(srcW * s));
+        const h = Math.max(8, Math.round(srcH * s));
+        const srcData = canvasOf(srcImg, w, h);
+        const renData = canvasOf(renImg, w, h);
+        const srcGray = grayscaleFromRgba(srcData, w, h);
+        const rawScore = edgeScoreOf(srcGray, grayscaleFromRgba(renData, w, h), w, h);
+        const audit = await auditPairImages(entry.source, entry.render);
+        if (audit.verdict === 'UNMEASURABLE' || !(audit.blocksUsed >= 12)) {
+          return { name: entry.name, verdict: audit.verdict, rawScore, skipped: true };
+        }
+
+        const transform = (corr) => {
+          if (!corr.applied) return null;
+          const c = document.createElement('canvas');
+          c.width = renW;
+          c.height = renH;
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.translate(renW / 2 + corr.shiftX * (renW / srcW), renH / 2 + corr.shiftY * (renH / srcH));
+          ctx.scale(corr.scale, corr.scale);
+          ctx.drawImage(renImg, -renW / 2, -renH / 2, renW, renH);
+          return canvasOf(c, w, h);
+        };
+
+        const evaluateGate = (gate) => {
+          const corr = computeCameraLockCorrection(audit, srcW, { gate });
+          const data = transform(corr);
+          if (!data) {
+            return { applied: false, rejected: false, score: rawScore, after: audit, correction: corr };
+          }
+          const after = auditCamera({
+            sourceGray: srcGray,
+            sourceWidth: w,
+            sourceHeight: h,
+            renderGray: grayscaleFromRgba(data, w, h),
+            renderWidth: w,
+            renderHeight: h,
+            // Ugyanaz a munkavászon, mint a kiinduló audit — különben a
+            // két mérés nem összehasonlítható.
+            workEdge: Math.min(384, cameraEdge),
+          });
+          const improved = cameraOffsetScore(after, srcW) < cameraOffsetScore(audit, srcW) - 1e-9;
+          if (!improved) {
+            return { applied: false, rejected: true, score: rawScore, after, correction: corr };
+          }
+          return {
+            applied: true,
+            rejected: false,
+            score: edgeScoreOf(srcGray, grayscaleFromRgba(data, w, h), w, h),
+            after,
+            correction: corr,
+          };
+        };
+
+        return {
+          name: entry.name,
+          verdict: audit.verdict,
+          skipped: false,
+          rawScore,
+          zoomPercent: (audit.zoom - 1) * 100,
+          shiftPx: Math.hypot(audit.shiftX || 0, audit.shiftY || 0),
+          relaxed: evaluateGate('relaxed'),
+          strict: evaluateGate('noise'),
+        };
+      }
+
+      async function measurePair(entry) {
+        const [srcImg, renImg] = await Promise.all([loadImage(entry.source), loadImage(entry.render)]);
+        const srcW = srcImg.naturalWidth;
+        const srcH = srcImg.naturalHeight;
+        const renW = renImg.naturalWidth;
+        const renH = renImg.naturalHeight;
+        const aspectErr = Math.abs(renW / renH - srcW / srcH) / (srcW / srcH);
+
+        // ── Geometria: azonos rácsvető, Sobel-élmegtartás ──
+        const maxEdge = 320;
+        const scale = Math.min(1, maxEdge / Math.max(srcW, srcH));
+        const w = Math.max(8, Math.round(srcW * scale));
+        const h = Math.max(8, Math.round(srcH * scale));
+        const srcData = canvasOf(srcImg, w, h);
+        const renData = canvasOf(renImg, w, h);
+        const srcGray = grayscaleFromRgba(srcData, w, h);
+        const renGray = grayscaleFromRgba(renData, w, h);
+        const drift = computeEdgeDrift(
+          sobelEdgeMap(srcGray, w, h),
+          sobelEdgeMap(renGray, w, h),
+          w,
+          h
+        );
+
+        // ── Kamera: mért állapot → produkciós kamera-zár → ÚJRAMÉRÉS ──
+        const camera = await auditPairImages(entry.source, entry.render);
+        let lock = null;
+        try {
+          const locked = await lockRenderCamera(entry.source, entry.render);
+          if (locked) {
+            const after = await auditPairImages(entry.source, locked.dataUrl);
+            lock = {
+              applied: locked.applied,
+              verified: locked.verified,
+              withinTolerance: locked.withinTolerance,
+              reason: locked.reason,
+              // ★ A VISSZAADOTT kép ÚJRAMÉRÉSE — nem a kamera-zár belső
+              // mérése, mert visszaállításnál az a elvetett jelöltet írná le.
+              after,
+              dataUrl: locked.dataUrl,
+            };
+          }
+        } catch (err) {
+          lock = null;
+        }
+        const cameraAfter = lock?.after ?? camera;
+        // ★ Ugyanabból a független újramérésből, amit a táblázat mutat.
+        const lockWithinTolerance = isCameraFramingWithinTolerance(cameraAfter, srcW);
+
+        // ── Szín: a kamera-igazított (vagy nyers) renderen, lapos felületeken ──
+        const colorRenderSrc = lock?.dataUrl ?? entry.render;
+        const colorImg = colorRenderSrc === entry.render ? renImg : await loadImage(colorRenderSrc);
+        const colorData = canvasOf(colorImg, w, h);
+        const flat = measureFlatTileColorAccuracy(srcData, colorData, w, h, { tileSize: 12 });
+
+        const srcZones = extractQuadrantSurfaceHexPalette(srcData, w, h, { maxColorsPerQuadrant: 2 });
+        const renZones = extractQuadrantSurfaceHexPalette(colorData, w, h, { maxColorsPerQuadrant: 2 });
+        const recall = paletteRecallDeltaE(paletteHexes(srcZones), paletteHexes(renZones));
+
+        // ── A kliens szín-visszaállítása — UGYANAZZAL a lapos-csempe méréssel ──
+        let restoredFlat = null;
+        try {
+          const rs = Math.min(1, 640 / Math.max(srcW, srcH));
+          const rw = Math.max(16, Math.round(srcW * rs));
+          const rh = Math.max(16, Math.round(srcH * rs));
+          const rsSrc = canvasOf(srcImg, rw, rh);
+          const rsRen = canvasOf(colorImg, rw, rh);
+          const restored = restoreRenderColors({
+            sourceData: rsSrc,
+            renderData: rsRen,
+            width: rw,
+            height: rh,
+            channels: 4,
+          });
+          restoredFlat = measureFlatTileColorAccuracy(rsSrc, restored.data, rw, rh, {
+            tileSize: Math.max(8, Math.round(12 * rs * (srcW / srcW))),
+          });
+        } catch (err) {
+          restoredFlat = null;
+        }
+
+        return {
+          name: entry.name,
+          source: entry.source,
+          render: entry.render,
+          sourceSize: `${srcW}×${srcH}`,
+          renderSize: `${renW}×${renH}`,
+          aspectErrPercent: aspectErr * 100,
+          drift,
+          camera,
+          cameraAfter,
+          lockWithinTolerance,
+          lock,
+          flat,
+          restoredFlat,
+          recall,
+        };
+      }
+
+      /**
+       * A mérőpult kívülről is hívható: a valódi paletta-kinyerővel mérjük
+       * a bemeneti kép 4-negyedes HEX-palettáját (ezt kapja az elemző).
+       */
+      window.__LIB__ = {
+        async paletteOf(src) {
+          const img = await loadImage(src);
+          const w = Math.max(16, Math.round((img.naturalWidth * 240) / Math.max(img.naturalWidth, img.naturalHeight)));
+          const h = Math.max(16, Math.round((img.naturalHeight * 240) / Math.max(img.naturalWidth, img.naturalHeight)));
+          return extractQuadrantSurfaceHexPalette(canvasOf(img, w, h), w, h, {
+            maxColorsPerQuadrant: 2,
+          });
+        },
+        deltaE76,
+        auditCamera,
+        computeEdgeDrift,
+        grayscaleFromRgba,
+        sobelEdgeMap,
+        measureFlatTileColorAccuracy,
+        paletteRecallDeltaE,
+        /** Két kép (URL) auditja — a kamerakorrekció kísérletéhez. */
+        auditPair: auditPairImages,
+        /** A produkciós kamera-zár futtatása + a korrekció utáni ÚJRAMÉRÉS. */
+        async verifyCameraLock(sourceSrc, renderSrc) {
+          const before = await auditPairImages(sourceSrc, renderSrc);
+          const locked = await lockRenderCamera(sourceSrc, renderSrc);
+          if (!locked) return { before, after: null, locked: null };
+          const after = await auditPairImages(sourceSrc, locked.dataUrl);
+          return { before, after, locked: { applied: locked.applied, verified: locked.verified, reason: locked.reason } };
+        },
+        /** Kamera-kapu A/B (lazított vs 2σ-hoz kötött) — él-pontszámon. */
+        cameraGateProof,
+        /** A render átalakítása (skála/forgatás/eltolás) és data-URL-ként visszaadása. */
+        async transformImage(url, { scale = 1, dx = 0, dy = 0, deg = 0 } = {}) {
+          const img = await loadImage(url);
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.translate(w / 2 + dx, h / 2 + dy);
+          ctx.rotate((deg * Math.PI) / 180);
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+          return c.toDataURL('image/png');
+        },
+      };
+
+      const rowsEl = document.getElementById('rows');
+      const summaryEl = document.getElementById('summary');
+      try {
+        const manifest = await (await fetch(manifestUrl, { cache: 'no-store' })).json();
+        const rows = [];
+        for (const entry of manifest) {
+          try {
+            rows.push(await measurePair(entry));
+          } catch (err) {
+            rows.push({ name: entry.name, source: entry.source, render: entry.render, error: String(err) });
+          }
+          rowsEl.innerHTML = rows.map(renderRow).join('');
+        }
+        // ── Kamera-kapu A/B — csak kérésre (?gate=1), mert drága ──
+        let gate = null;
+        if (params.get('gate') === '1') {
+          const proofs = [];
+          for (const entry of manifest) {
+            try {
+              proofs.push(await cameraGateProof(entry));
+            } catch (err) {
+              proofs.push({ name: entry.name, error: String(err) });
+            }
+          }
+          const usable = proofs.filter((p) => !p.error && !p.skipped);
+          const avgOf = (pick) =>
+            usable.length ? usable.reduce((acc, p) => acc + pick(p), 0) / usable.length : 0;
+          gate = {
+            pairs: proofs,
+            usable: usable.length,
+            avgRaw: avgOf((p) => p.rawScore),
+            avgRelaxed: avgOf((p) => p.relaxed.score),
+            avgStrict: avgOf((p) => p.strict.score),
+            relaxedBetterThanRaw: usable.filter((p) => p.relaxed.score > p.rawScore + 0.1).length,
+            relaxedWorseThanRaw: usable.filter((p) => p.relaxed.score < p.rawScore - 0.1).length,
+            relaxedBetterThanStrict: usable.filter((p) => p.relaxed.score > p.strict.score + 0.1).length,
+            relaxedWorseThanStrict: usable.filter((p) => p.relaxed.score < p.strict.score - 0.1).length,
+            strictApplied: usable.filter((p) => p.strict.applied).length,
+            relaxedApplied: usable.filter((p) => p.relaxed.applied).length,
+          };
+          window.__GATE__ = gate;
+        }
+
+        const okCam = rows.filter((r) => r.camera?.verdict === 'CAMERA_OK').length;
+        const okCamAfter = rows.filter((r) => r.cameraAfter?.verdict === 'CAMERA_OK').length;
+        const withinTol = rows.filter((r) => r.lockWithinTolerance).length;
+        const scores = rows.filter((r) => r.drift).map((r) => r.drift.score);
+        const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+        const medians = rows.filter((r) => r.flat?.matchedTiles).map((r) => r.flat.medianDeltaE);
+        const avgColor = medians.length ? medians.reduce((a, b) => a + b, 0) / medians.length : 0;
+        const restorePairs = rows.filter((r) => r.restoredFlat && r.flat?.matchedTiles);
+        const restoreHelps = restorePairs.filter(
+          (r) =>
+            r.restoredFlat.medianDeltaE < r.flat.medianDeltaE - 0.5 &&
+            r.restoredFlat.p90DeltaE <= r.flat.p90DeltaE + 0.5
+        ).length;
+        const restoreWorseWorst = restorePairs.filter(
+          (r) =>
+            r.restoredFlat.p90DeltaE > r.flat.p90DeltaE + 0.5 ||
+            (r.restoredFlat.worst?.deltaE ?? 0) > (r.flat.worst?.deltaE ?? 0) + 0.5
+        ).length;
+        summaryEl.innerHTML =
+          `<strong>${rows.length} kép</strong> · kamera rendben: mért <strong>${okCam}/${rows.length}</strong> → ` +
+          `zár után <strong>${okCamAfter}/${rows.length}</strong> (kamera a tűrésen belül: ` +
+          `<strong>${withinTol}/${rows.length}</strong>) · átlagos él-pontszám: ` +
+          `<strong>${fmt(avg)}%</strong> · 90% felett: <strong>${scores.filter((s) => s >= 90).length}/${scores.length}</strong> · ` +
+          `medián szín-ΔE: <strong>${fmt(avgColor)}</strong> · szín-visszaállítás: ` +
+          `<strong>${restoreHelps}/${restorePairs.length}</strong> javít (medián és p90), ` +
+          `<strong>${restoreWorseWorst}/${restorePairs.length}</strong> rontja a legrosszabb foltot` +
+          (gate
+            ? `<br />kamera-kapu A/B (${gate.usable} mérhető pár): él-pontszám nyers ` +
+              `<strong>${fmt(gate.avgRaw)}%</strong> → lazított <strong>${fmt(gate.avgRelaxed)}%</strong> → ` +
+              `szigorú (2σ) <strong>${fmt(gate.avgStrict)}%</strong> · lazított jobb a nyersnél: ` +
+              `<strong>${gate.relaxedBetterThanRaw}</strong>, rosszabb: ${gate.relaxedWorseThanRaw} · ` +
+              `lazított jobb a szigorúnál: <strong>${gate.relaxedBetterThanStrict}</strong>, rosszabb: ` +
+              `${gate.relaxedWorseThanStrict} · alkalmazva: lazított ${gate.relaxedApplied}, szigorú ${gate.strictApplied}`
+            : '');
+        window.__MEASURE__ = {
+          done: true,
+          okCam,
+          okCamAfter,
+          avgScore: avg,
+          avgColorDeltaE: avgColor,
+          restoreHelps,
+          restoreWorseWorst,
+          restorePairs: restorePairs.length,
+          gate,
+          rows,
+        };
+        document.title = `mérés kész · ${okCamAfter}/${rows.length} kamera zár után`;
+      } catch (err) {
+        summaryEl.textContent = `HIBA: ${err instanceof Error ? err.message : String(err)}`;
+        window.__MEASURE__ = { done: true, error: String(err) };
+      }
+
+      function renderRow(r) {
+        if (r.error) {
+          return `<tr><td>${r.name}</td><td colspan="5" class="bad">${r.error}</td></tr>`;
+        }
+        const d = r.drift;
+        const cam = r.camera;
+        const after = r.cameraAfter;
+        const camCls = r.lockWithinTolerance ? 'ok' : after.verdict === 'NON_RIGID' ? 'warn' : 'bad';
+        const beforeCls = cam.verdict === 'CAMERA_OK' ? 'ok' : cam.verdict === 'NON_RIGID' ? 'warn' : 'bad';
+        const camText =
+          `<span class="${beforeCls}">mért: ${cam.verdict}</span><br />` +
+          `skála ${fmt((cam.zoom - 1) * 100, 2)}% · eltolás ${fmt(Math.hypot(cam.shiftX, cam.shiftY), 0)} px<br />` +
+          `<span class="${camCls}">zár után: ${after.verdict}` +
+          `${r.lock ? (r.lockWithinTolerance ? ' · kamera a tűrésen BELÜL' : ' · kamera a tűrésen KÍVÜL') : ''}</span><br />` +
+          `skála ${fmt((after.zoom - 1) * 100, 2)}% · eltolás ${fmt(Math.hypot(after.shiftX, after.shiftY), 0)} px<br />` +
+          `<span class="sub">${r.lock ? (r.lock.applied ? 'korrekció alkalmazva' : 'nincs korrekció') + ' · ' + r.lock.reason : 'nincs kamera-zár'}</span>`;
+
+        const near = (v) => (v <= 5 ? 'ok' : v <= 10 ? 'warn' : 'bad');
+        const flatText =
+          `<span class="${near(r.flat.medianDeltaE)}">medián ${fmt(r.flat.medianDeltaE)}</span> · ` +
+          `p90 ${fmt(r.flat.p90DeltaE)} · max ${fmt(r.flat.worst?.deltaE ?? 0)}<br />` +
+          `<span class="sub">${r.flat.matchedTiles}/${r.flat.sourceTiles} lapos csempe (${fmt(
+            r.flat.coverage * 100,
+            0
+          )}%)${r.flat.worst ? ` · legrosszabb ${r.flat.worst.sourceHex} → ${r.flat.worst.renderHex}` : ''}</span><br />` +
+          `<span class="${r.restoredFlat ? near(r.restoredFlat.medianDeltaE) : ''}">restore: ` +
+          `${r.restoredFlat ? 'medián ' + fmt(r.restoredFlat.medianDeltaE) + ' · p90 ' + fmt(r.restoredFlat.p90DeltaE) + ' · max ' + fmt(r.restoredFlat.worst?.deltaE ?? 0) : 'nincs'}</span>`;
+
+        const recallText =
+          `<span class="${near(r.recall.worstDeltaE)}">max ΔE ${fmt(r.recall.worstDeltaE)}</span><br />` +
+          `<span class="sub">medián ${fmt(r.recall.medianDeltaE)} · hiányzó ${r.recall.missing.length} szín` +
+          `${r.recall.missing.length ? ': ' + r.recall.missing.join(', ') : ''}</span>`;
+
+        return (
+          `<tr><td><strong>${r.name}</strong><br /><span class="hint">${r.sourceSize} → ${r.renderSize} · keret ${fmt(r.aspectErrPercent, 3)}%</span></td>` +
+          `<td><div class="pair"><img src="${r.source}" /><img src="${r.render}" /></div></td>` +
+          `<td><span class="${d.score >= 90 ? 'ok' : d.score >= 80 ? 'warn' : 'bad'}"><strong>${fmt(d.score)}</strong></span><br />` +
+          `${fmt(d.preservedPercent)} / ${fmt(d.preservedLoosePercent)} / ${fmt(d.score)}</td>` +
+          `<td>${camText}</td>` +
+          `<td>${flatText}</td>` +
+          `<td>${recallText}</td></tr>`
+        );
+      }
+    </script>
+  </body>
+</html>
